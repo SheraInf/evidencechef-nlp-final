@@ -46,7 +46,7 @@ The LLM provides semantic parsing; validation and arithmetic are deterministic. 
 
 ## 4 Dataset
 
-USDA FoodData Central SR Legacy, April 2018 [7], supplies real nutrient values. USDA publishes the data under CC0. The original archive URL and SHA-256, original nutrient objects, FDC identifiers and normalized records are retained. The supplied compact snapshot supports offline regeneration; build_dataset.py --download repeats the initial official archive retrieval.
+USDA FoodData Central SR Legacy, April 2018 [7], supplies real nutrient values. USDA publishes the data under CC0. The original archive URL and SHA-256, original nutrient objects, FDC identifiers and normalized records are retained. The supplied compact snapshot supports offline regeneration; the download command in the README repeats the initial official archive retrieval.
 
 The deterministic sampler (seed 20261208) selects one qualifying food from each of 24 USDA food categories. Foods require all four used nutrient fields and positive protein, short descriptions without quotation marks, and unique names. Eight source groups form development and sixteen form test. Food IDs, descriptions and source food categories do not cross splits. Every derived question and synthetic recipe remains in its source group. There is no training split because no weights are trained.
 
@@ -93,7 +93,7 @@ EvidenceChef task-success 95% group-bootstrap interval is [55.21%, 65.62%]; Tool
 
 These are fixed operating points, not a matched-coverage experiment. Differences in refusal behavior must be considered with the coverage column. The rule control is an important ceiling for this narrow grammar; its result prevents attributing all success to language-model reasoning.
 
-| Method | Task success | Coverage | Selective accuracy | Wrong / N |
+| Method | Task success | Coverage | Sel. accuracy | Wrong / N |
 | --- | --- | --- | --- | --- |
 | rule_control | 100.00% | 50.00% | 100.00% | 0.00% |
 | evidencechef | 60.94% | 23.44% | 100.00% | 0.00% |
@@ -182,6 +182,6 @@ Run python -m unittest discover -s tests -v; then python run_experiment.py --dat
 
 Test data SHA-256: 40382b940a9468c6ee94956d21c4dafb4d29c2489bb7e3636ea16cdeed33e4ea. The run manifest stores code hashes and the exact evaluated ID list. generations.jsonl retains raw outputs and prompts; predictions.jsonl retains per-method answers and evidence. The prior course submission and old test are not inputs.
 
-For the external study, run python experiments/fetch_foodbench_qa.py, which checks the four train/validation files and original evaluator against the saved Git blob SHA-1 values. Then run python -m experiments.audit_foodbench_qa. Source data are not redistributed in the submission package.
+For the external study, the fetcher checks the four train/validation files and original evaluator against saved Git blob SHA-1 values. The audit script verifies the reproduced scores. Exact commands are in the README. Source data are not redistributed.
 
 Source code and result artifacts: https://github.com/SheraInf/evidencechef-nlp-final. The published validation comparison does not establish performance on the hidden competition test.

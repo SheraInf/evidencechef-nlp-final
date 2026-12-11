@@ -44,7 +44,7 @@ def build():
                    for name in archive.namelist())
     (ROOT / 'RELEASE_MANIFEST.json').write_text(json.dumps({
         'archive': target.name, 'sha256': hashlib.sha256(target.read_bytes()).hexdigest(),
-        'files': len(inventory) + 1, 'size_bytes': target.stat().st_size}, indent=2), encoding='utf-8')
+        'files': len(inventory) + 1, 'size_bytes': target.stat().st_size}, indent=2), encoding='utf-8', newline='\n')
     print(f'Created {target.name}: {len(inventory)+1} files, {target.stat().st_size:,} bytes')
 
 

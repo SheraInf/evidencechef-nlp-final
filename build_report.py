@@ -3,8 +3,8 @@ import argparse
 from collections import Counter
 import json
 import re
+import subprocess
 from pathlib import Path
-from xml.sax.saxutils import escape
 
 from evaluate import evaluate, flags
 from run_experiment import read_jsonl, digest
@@ -141,7 +141,7 @@ def build(output, repository=None, date='10 December 2026'):
         'USDA FoodData Central SR Legacy, April 2018 [7], supplies real nutrient values. USDA publishes the '
         'data under CC0. The original archive URL and SHA-256, original nutrient objects, FDC identifiers and '
         'normalized records are retained. The supplied compact snapshot supports offline regeneration; '
-        'build_dataset.py --download repeats the initial official archive retrieval.',
+        'the download command in the README repeats the initial official archive retrieval.',
         'The deterministic sampler (seed 20261208) selects one qualifying food from each of 24 USDA food '
         'categories. Foods require all four used nutrient fields and positive protein, short descriptions '
         'without quotation marks, and unique names. Eight source groups form development and sixteen form '
@@ -227,7 +227,7 @@ def build(output, repository=None, date='10 December 2026'):
         'These are fixed operating points, not a matched-coverage experiment. Differences in refusal '
         'behavior must be considered with the coverage column. The rule control is an important ceiling '
         'for this narrow grammar; its result prevents attributing all success to language-model reasoning.'
-    ], [(['Method', 'Task success', 'Coverage', 'Selective accuracy', 'Wrong / N'], main_rows)])
+    ], [(['Method', 'Task success', 'Coverage', 'Sel. accuracy', 'Wrong / N'], main_rows)])
     ablation_rows = [[name, pct(metric['task_success']), pct(metric['coverage']), pct(metric['wrong_answer_rate'])]
                      for name, metric in metrics.items() if name.startswith(('rule_no_', 'llm_no_'))]
     section('6.1 Ablations and failure categories', [
@@ -315,10 +315,9 @@ def build(output, repository=None, date='10 December 2026'):
         f'Test data SHA-256: {digest(ROOT / "data/test.jsonl")}. The run manifest stores code hashes and '
         'the exact evaluated ID list. generations.jsonl retains raw outputs and prompts; predictions.jsonl '
         'retains per-method answers and evidence. The prior course submission and old test are not inputs.',
-        'For the external study, run python experiments/fetch_foodbench_qa.py, which checks the four '
-        'train/validation files and original evaluator against the saved Git blob SHA-1 values. '
-        'Then run python -m experiments.audit_foodbench_qa. '
-        'Source data are not redistributed in the submission package.',
+        'For the external study, the fetcher checks the four train/validation files and original '
+        'evaluator against saved Git blob SHA-1 values. The audit script verifies the reproduced '
+        'scores. Exact commands are in the README. Source data are not redistributed.',
         ('Source code and result artifacts: ' + repository + '. '
          if repository else 'Source code and result artifacts accompany this report. ') +
         'The published validation comparison does not establish performance on the hidden competition test.'
@@ -334,64 +333,18 @@ def build(output, repository=None, date='10 December 2026'):
             md += ['| ' + ' | '.join(headers) + ' |', '| ' + ' | '.join(['---'] * len(headers)) + ' |']
             md += ['| ' + ' | '.join(row) + ' |' for row in rows]
             md += ['']
-    (report_dir / 'report.md').write_text('\n'.join(md), encoding='utf-8')
-    write_pdf(report_dir / 'EvidenceChef_report.pdf', sections, date, repository is None)
+    (report_dir / 'report.md').write_text('\n'.join(md), encoding='utf-8', newline='\n')
     write_tex(report_dir / 'main.tex', sections, date)
+    subprocess.run(['tectonic', 'main.tex'], cwd=report_dir, check=True)
+    (report_dir / 'main.pdf').replace(report_dir / 'EvidenceChef_report.pdf')
     provenance = {'results_dir': output.relative_to(ROOT).as_posix(), 'test_sha256': digest(ROOT / 'data/test.jsonl'),
                   'metrics_sha256': digest(output / 'metrics.json'),
                   'pdf_sha256': digest(report_dir / 'EvidenceChef_report.pdf'), 'author': AUTHOR, 'date': date,
                   'repository_url': repository, 'colab_execution_verified': False,
                   'evaluation_code_sha256': digest(ROOT / 'evaluate.py'),
                   'report_builder_sha256': digest(ROOT / 'build_report.py')}
-    (report_dir / 'report_manifest.json').write_text(json.dumps(provenance, indent=2), encoding='utf-8')
+    (report_dir / 'report_manifest.json').write_text(json.dumps(provenance, indent=2), encoding='utf-8', newline='\n')
     print('Created report/report.md, main.tex, EvidenceChef_report.pdf and report_manifest.json')
-
-
-def write_pdf(path, sections, date, draft):
-    from reportlab.lib import colors
-    from reportlab.lib.enums import TA_CENTER
-    from reportlab.lib.pagesizes import A4
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
-    styles = getSampleStyleSheet()
-    styles.add(ParagraphStyle(name='Paper', fontName='Times-Roman', fontSize=10.5, leading=14,
-                              spaceAfter=8, wordWrap='LTR'))
-    styles.add(ParagraphStyle(name='PaperTitle', fontName='Times-Bold', fontSize=19, leading=23,
-                              alignment=TA_CENTER, spaceAfter=14))
-    styles.add(ParagraphStyle(name='PaperHeading', fontName='Times-Bold', fontSize=13, leading=16,
-                              spaceBefore=12, spaceAfter=7, keepWithNext=True))
-    styles.add(ParagraphStyle(name='TableCell', fontName='Times-Roman', fontSize=8.4, leading=11))
-    story = [Paragraph(escape(TITLE), styles['PaperTitle']),
-             Paragraph(f'{AUTHOR} | {GROUP}<br/>{date}', styles['Normal']), Spacer(1, 12)]
-    if draft:
-        story += [Paragraph('Local research report. Repository URL pending publication.', styles['Paper'])]
-    for item in sections:
-        story.append(Paragraph(escape(item['title']), styles['PaperHeading']))
-        for text in item['paragraphs']:
-            rendered = escape(text)
-            rendered = re.sub(r'https?://[^\s]+', lambda match:
-                              '<link href="' + match[0].rstrip('.') + '" color="#185690">'
-                              + match[0] + '</link>', rendered)
-            story.append(Paragraph(rendered, styles['Paper']))
-        for headers, rows in item['tables']:
-            cells = [[Paragraph(escape(value), styles['TableCell']) for value in row] for row in [headers] + rows]
-            table = Table(cells, repeatRows=1, colWidths=[475 / len(headers)] * len(headers), hAlign='LEFT')
-            table.setStyle(TableStyle([('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#e9edf1')),
-                                       ('LINEBELOW', (0, 0), (-1, 0), .7, colors.black),
-                                       ('LINEBELOW', (0, -1), (-1, -1), .5, colors.grey),
-                                       ('VALIGN', (0, 0), (-1, -1), 'TOP'),
-                                       ('TOPPADDING', (0, 0), (-1, -1), 5),
-                                       ('BOTTOMPADDING', (0, 0), (-1, -1), 5)]))
-            story += [table, Spacer(1, 10)]
-
-    def footer(canvas, doc):
-        canvas.setFont('Times-Roman', 9)
-        canvas.drawCentredString(A4[0] / 2, 30, str(doc.page))
-        canvas.setTitle(TITLE)
-        canvas.setAuthor(AUTHOR)
-
-    SimpleDocTemplate(str(path), pagesize=A4, rightMargin=60, leftMargin=60,
-                      topMargin=45, bottomMargin=48).build(story, onFirstPage=footer, onLaterPages=footer)
 
 
 def write_tex(path, sections, date):
@@ -399,25 +352,64 @@ def write_tex(path, sections, date):
         mapping = {'\\': r'\textbackslash{}', '&': r'\&', '%': r'\%', '$': r'\$', '#': r'\#',
                    '_': r'\_', '{': r'\{', '}': r'\}', '~': r'\textasciitilde{}', '^': r'\textasciicircum{}'}
         return ''.join(mapping.get(char, char) for char in text)
+    citation_keys = ['yao2023react', 'schick2023toolformer', 'kamath2020selective',
+                     'kirichenko2025abstentionbench', 'yang2024crag', 'patil2025bfcl',
+                     'usda2018srlegacy', 'qwen2025qwen3', 'chen2026foodbenchqa']
+
+    def prose(value):
+        value = ''.join((r'\href{' + part.rstrip('.,') + '}{EvidenceChef source repository}'
+                         if part.startswith('https://github.com/')
+                         else r'\url{' + part.rstrip('.,') + '}') + part[len(part.rstrip('.,')):]
+                        if part.startswith('http') else tex(part)
+                        for part in re.split(r'(https?://\S+)', value))
+        value = re.sub(r'(?<![a-f0-9])([a-f0-9]{40,64})(?![a-f0-9])',
+                       lambda match: r'\allowbreak '.join(
+                           match[1][i:i + 8] for i in range(0, len(match[1]), 8)), value)
+        return re.sub(r'\[([1-9])\]', lambda match: r'\cite{' + citation_keys[int(match[1]) - 1] + '}', value)
+
     lines = [r'\documentclass{article}', r'\usepackage[T1]{fontenc}', r'\usepackage[utf8]{inputenc}',
-             r'\usepackage[english]{babel}', r'\usepackage{amsmath,graphicx,hyperref,longtable,booktabs}',
-             r'\usepackage[margin=25mm]{geometry}', r'\title{' + tex(TITLE) + '}',
+             r'\usepackage[english]{babel}', r'\usepackage{amsmath,amssymb,graphicx,hyperref,longtable,booktabs}',
+             r'\emergencystretch=2em',
+             r'\title{' + tex(TITLE) + '}',
              r'\author{' + tex(AUTHOR + ' | ' + GROUP) + '}', r'\date{' + tex(date) + '}',
              r'\begin{document}', r'\maketitle']
     for item in sections:
         if item['title'] == 'Abstract':
-            lines += [r'\begin{abstract}'] + [tex(p) + '\n' for p in item['paragraphs']] + [r'\end{abstract}']
+            lines += [r'\begin{abstract}'] + [prose(p) + '\n' for p in item['paragraphs']] + [r'\end{abstract}']
             continue
-        lines.append(r'\section*{' + tex(item['title']) + '}')
-        lines.extend(tex(p) + '\n' for p in item['paragraphs'])
-        for headers, rows in item['tables']:
-            width = 145 / len(headers)
-            lines += [r'\begin{longtable}{' + ''.join(f'p{{{width:.1f}mm}}' for _ in headers) + '}', r'\toprule']
+        if item['title'] == 'References':
+            continue
+        heading = re.sub(r'^\d+(?:\.\d+)?\s+', '', item['title'])
+        if heading.startswith('Appendix'):
+            lines += [r'\appendix', r'\section{' + tex(heading.removeprefix('Appendix A ')) + '}']
+        else:
+            command = r'\subsection' if re.match(r'^\d+\.\d+ ', item['title']) else r'\section'
+            lines.append(command + '{' + tex(heading) + '}')
+        lines.extend(prose(p) + '\n' for p in item['paragraphs'])
+        if item['title'] == '5.1 Metrics':
+            lines += [r'\begin{equation}',
+                      r'\mathrm{Coverage}=\frac{A}{N},\quad '
+                      r'\mathrm{SelectiveAccuracy}=\frac{C}{A},\quad '
+                      r'\mathrm{CorrectAnswerRate}=\frac{C}{N}.',
+                      r'\end{equation}']
+        for table_index, (headers, rows) in enumerate(item['tables'], 1):
+            widths = ([40, 20, 20, 20] if headers[0] == 'Ablation'
+                      else [20] * len(headers) if len(headers) == 5
+                      else [25] * len(headers))
+            caption = {'4 Dataset': 'Source-disjoint dataset split.',
+                       '6 Results': 'Main test results on 192 questions.',
+                       '6.1 Ablations and failure categories': 'Validation ablations on the test split.',
+                       '6.3 Separate FoodBench-QA validation study':
+                           'Published and reproduced scores on the FoodBench-QA validation split.'}.get(item['title'], 'Experimental results.')
+            lines += [r'\begingroup\small',
+                      r'\begin{longtable}{' + ''.join(f'p{{{width}mm}}' for width in widths) + '}',
+                      r'\caption{' + caption + r'}\label{tab:' + str(table_index) + ':' +
+                      re.sub(r'[^a-z0-9]+', '-', heading.lower()).strip('-') + r'}\\', r'\toprule']
             lines += [' & '.join(tex(x) for x in headers) + r' \\ \midrule \endhead']
             lines += [' & '.join(tex(x) for x in row) + r' \\' for row in rows]
-            lines += [r'\bottomrule', r'\end{longtable}']
-    lines.append(r'\end{document}')
-    path.write_text('\n'.join(lines), encoding='utf-8')
+            lines += [r'\bottomrule', r'\end{longtable}', r'\endgroup']
+    lines += [r'\bibliographystyle{apalike}', r'\bibliography{references}', r'\end{document}']
+    path.write_text('\n'.join(lines), encoding='utf-8', newline='\n')
 
 
 if __name__ == '__main__':

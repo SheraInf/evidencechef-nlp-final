@@ -72,14 +72,13 @@ python -m experiments.audit_foodbench_qa
 
 Сравниваются Rule control, EvidenceChef, Tool LLM, Direct LLM и десять абляций. Tool LLM и EvidenceChef используют один LLM-план и одинаковые записи; Direct LLM имеет меньше сведений. Gold и служебные поля не передаются моделям. Публикуются task success, coverage, ошибки, отказы и интервалы по группам.
 
-Для повторной сборки PDF нужен ReportLab в используемом Python:
+Отчёт собран по [шаблону курса в Overleaf](https://www.overleaf.com/project/5ec4dc1485a4c10001541efd): сохранены его структура разделов, стандартный класс `article`, стиль библиографии `apalike` и таблицы результатов. Для повторной сборки PDF нужен установленный Tectonic; при первом запуске он загружает стандартные файлы TeX:
 
 ```text
-python -m pip install reportlab
-python build_report.py --results results/my_test
+python build_report.py --results results/test_main --repository https://github.com/SheraInf/evidencechef-nlp-final --date "11 December 2026"
 ```
 
-При пересборке используйте `--repository https://github.com/SheraInf/evidencechef-nlp-final`, чтобы ссылка сохранилась в аннотации. TeX следует разделам шаблона; PDF строится через ReportLab.
+Команда создаёт `report/main.tex`, `report/report.md` и PDF из одного набора результатов. Ссылка на код в аннотации PDF кликабельна.
 
 ## Материалы
 
