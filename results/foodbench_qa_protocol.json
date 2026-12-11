@@ -1,0 +1,21 @@
+{
+  "status": "frozen_before_published_validation",
+  "date": "2026-12-11",
+  "source_repository": "https://github.com/ila-lab/FoodBench-QA",
+  "source_split": "published 11609 train / 2903 validation, not the official competition test",
+  "git_blob_sha1": {
+    "train.json": "10aa5a359e356e3dc8cf2481cc08d8f366c64e2b",
+    "train.txt": "25dc0fe83cbc8d5045a5b0746ee21053cce1b0b4",
+    "test.json": "d345b670e4aba8ddb3e726182b85ab684d2c8734",
+    "test.txt": "927e9698dd30b1299051d54943e3f02c4f0ae3bb"
+  },
+  "code_sha256": "4f5eb0e8a878d9853d98ec51032241d635a407bd1b7af544e4ab4a089d5c52e5",
+  "development_seed": 20261211,
+  "development_fit_n": 9287,
+  "development_eval_n": 2322,
+  "selected_mode": "mass",
+  "selected_alpha": 0.01,
+  "selected_development_mean_accuracy": 0.879845,
+  "selection_rule": "highest mean of four official tolerance accuracies on internal train-only development split",
+  "validation_access": "test labels downloaded but not inspected or used for tuning before freeze"
+}

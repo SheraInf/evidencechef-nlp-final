@@ -1,0 +1,97 @@
+{
+  "phase": "dev",
+  "seed": 20261211,
+  "fit_n": 9287,
+  "eval_n": 2322,
+  "vocabulary": 844,
+  "results": [
+    {
+      "mode": "mass",
+      "alpha": 0.01,
+      "mean_accuracy": 0.879845,
+      "metrics": {
+        "sugars_g": 0.881998,
+        "protein_g": 0.940138,
+        "fat_g": 0.825151,
+        "saturates_g": 0.872093
+      }
+    },
+    {
+      "mode": "mass",
+      "alpha": 0.1,
+      "mean_accuracy": 0.876615,
+      "metrics": {
+        "sugars_g": 0.881998,
+        "protein_g": 0.940138,
+        "fat_g": 0.817399,
+        "saturates_g": 0.866925
+      }
+    },
+    {
+      "mode": "mass",
+      "alpha": 1.0,
+      "mean_accuracy": 0.835164,
+      "metrics": {
+        "sugars_g": 0.832041,
+        "protein_g": 0.92851,
+        "fat_g": 0.750215,
+        "saturates_g": 0.829888
+      }
+    },
+    {
+      "mode": "mass",
+      "alpha": 10.0,
+      "mean_accuracy": 0.510982,
+      "metrics": {
+        "sugars_g": 0.481051,
+        "protein_g": 0.745047,
+        "fat_g": 0.362188,
+        "saturates_g": 0.455642
+      }
+    },
+    {
+      "mode": "equal",
+      "alpha": 0.01,
+      "mean_accuracy": 0.36488,
+      "metrics": {
+        "sugars_g": 0.323859,
+        "protein_g": 0.541344,
+        "fat_g": 0.257967,
+        "saturates_g": 0.336348
+      }
+    },
+    {
+      "mode": "equal",
+      "alpha": 0.1,
+      "mean_accuracy": 0.364341,
+      "metrics": {
+        "sugars_g": 0.329027,
+        "protein_g": 0.540482,
+        "fat_g": 0.254091,
+        "saturates_g": 0.333764
+      }
+    },
+    {
+      "mode": "equal",
+      "alpha": 1.0,
+      "mean_accuracy": 0.342808,
+      "metrics": {
+        "sugars_g": 0.317399,
+        "protein_g": 0.519811,
+        "fat_g": 0.234281,
+        "saturates_g": 0.299742
+      }
+    },
+    {
+      "mode": "equal",
+      "alpha": 10.0,
+      "mean_accuracy": 0.228682,
+      "metrics": {
+        "sugars_g": 0.2205,
+        "protein_g": 0.383721,
+        "fat_g": 0.13609,
+        "saturates_g": 0.174419
+      }
+    }
+  ]
+}

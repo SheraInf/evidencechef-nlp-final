@@ -1,0 +1,4 @@
+# Keep the Colab-provided CUDA PyTorch build; do not replace it with a CPU wheel.
+torch>=2.6,<3
+transformers==4.57.1
+safetensors>=0.4.3

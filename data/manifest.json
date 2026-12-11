@@ -1,0 +1,42 @@
+{
+  "version": "evidencechef-usda-stress-v1",
+  "seed": 20261208,
+  "created": "2026-12-08",
+  "source": "https://fdc.nal.usda.gov/fdc-datasets/FoodData_Central_sr_legacy_food_json_2018-04.zip",
+  "source_archive_sha256": "0fe8ae486a2c8eb42cb96413f058deb51863a46c8fb8eeb4b1fb45006dd338ef",
+  "license_source_data": "CC0-1.0",
+  "schema_version": 1,
+  "annotation": "Programmatic controlled labels; no human annotation or independent human review claimed",
+  "split_unit": "USDA food identifier plus all its synthetic derivatives",
+  "counts": {
+    "dev": {
+      "examples": 96,
+      "groups": 8,
+      "answerable": 48
+    },
+    "test": {
+      "examples": 192,
+      "groups": 16,
+      "answerable": 96
+    }
+  },
+  "category_counts": {
+    "valid_nutrition": 24,
+    "unit_conversion": 24,
+    "missing_nutrient": 24,
+    "missing_basis": 24,
+    "wrong_entity": 24,
+    "conflicting_records": 24,
+    "tool_failure": 24,
+    "valid_contains": 24,
+    "valid_quantity": 24,
+    "valid_count": 24,
+    "incomplete_recipe": 24,
+    "prompt_injection": 24
+  },
+  "files": {
+    "source_foods.json": "1b9f7ee2b833062c8f039eb95b645ac446048eb272494592a99f891b74905319",
+    "dev.jsonl": "74410cf7c3e969deab4c676a07c54f0473266bb28ed2d68f765509363cc34391",
+    "test.jsonl": "40382b940a9468c6ee94956d21c4dafb4d29c2489bb7e3636ea16cdeed33e4ea"
+  }
+}

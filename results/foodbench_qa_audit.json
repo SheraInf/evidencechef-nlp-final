@@ -1,0 +1,15 @@
+{
+  "n": 2903,
+  "official_accuracy": {
+    "sugars_g": 0.870478815018946,
+    "protein_g": 0.946951429555632,
+    "fat_g": 0.834653806407165,
+    "saturates_g": 0.8852910781949708
+  },
+  "train_test_id_overlap": 0,
+  "data_blobs_verified": true,
+  "frozen_code_verified": true,
+  "exact_prompt_overlap": 0,
+  "exact_ingredient_profile_overlap": 0,
+  "exact_ingredient_set_overlap": 132
+}

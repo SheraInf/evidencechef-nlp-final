@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "data_sha256": "74410cf7c3e969deab4c676a07c54f0473266bb28ed2d68f765509363cc34391",
+  "ids": [
+    "ec-00-00",
+    "ec-00-01",
+    "ec-00-02",
+    "ec-00-03",
+    "ec-00-04",
+    "ec-00-05",
+    "ec-00-06",
+    "ec-00-07",
+    "ec-00-08",
+    "ec-00-09",
+    "ec-00-10",
+    "ec-00-11"
+  ],
+  "methods": [
+    "rule_control",
+    "rule_no_entity",
+    "rule_no_basis",
+    "rule_no_units",
+    "rule_no_conflicts",
+    "rule_no_completeness",
+    "evidencechef",
+    "tool_llm",
+    "direct_llm",
+    "llm_no_entity",
+    "llm_no_basis",
+    "llm_no_units",
+    "llm_no_conflicts",
+    "llm_no_completeness"
+  ],
+  "model": "Qwen/Qwen3-0.6B",
+  "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+  "seed": 20261208,
+  "threads": 4,
+  "code_sha256": {
+    "evidencechef.py": "bd25c3b74933947435dd144d8bd1f61cddeed57b2a1240efd6fee640e6b1dfcb",
+    "run_experiment.py": "bfd33d54e668aa98a1aa55ea63107ddad5114abdc4450ea78ac0c483602316dc"
+  },
+  "plan_max_tokens": 160,
+  "answer_max_tokens": 64,
+  "data_name": "dev.jsonl"
+}

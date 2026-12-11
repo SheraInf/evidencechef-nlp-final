@@ -1,0 +1,12 @@
+{
+  "results_dir": "results/test_main",
+  "test_sha256": "40382b940a9468c6ee94956d21c4dafb4d29c2489bb7e3636ea16cdeed33e4ea",
+  "metrics_sha256": "361838a47d3f27513038219b4f7ac80ad623ab7e14261e782b72436480b39616",
+  "pdf_sha256": "fc17edae59339d1c7e13432ed1d3f5b53af6482a2be4865385659e2cc3f895dd",
+  "author": "Sherkhan Yerkebay",
+  "date": "11 December 2026",
+  "repository_url": "https://github.com/SheraInf/evidencechef-nlp-final",
+  "colab_execution_verified": false,
+  "evaluation_code_sha256": "a86ed0d41cf8f366542eb54541277e80243f8018ddf585edd3230db18a39b737",
+  "report_builder_sha256": "43d1d457ca6b51b48088873611c780fff23b494c3b6dd9fc1eccbf433e11fb53"
+}

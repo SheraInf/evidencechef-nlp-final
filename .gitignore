@@ -1,0 +1,19 @@
+__pycache__/
+*.pyc
+.venv*/
+model_cache/
+data/raw/
+tmp/
+*.zip
+.env*
+
+# Local course planning and review notes
+PROJECT_NOTEBOOK.md
+QA.md
+QA_EVIDENCE.json
+REVIEW.md
+REQUIREMENTS.md
+REPORT_OUTLINE.md
+RESEARCH_PROTOCOL.md
+SUBMISSION_CHECKLIST.md
+plan.md
